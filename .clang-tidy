@@ -1,0 +1,252 @@
+Checks: >
+  -*,
+  readability-identifier-naming,
+  custom-fixed-width-int,
+  clang-analyzer-core.*,
+  clang-analyzer-cplusplus.*,
+  clang-analyzer-unix.Malloc,
+  clang-analyzer-unix.MallocSizeof,
+  clang-analyzer-unix.MismatchedDeallocator,
+  clang-analyzer-unix.cstring.*,
+  bugprone-dangling-handle,
+  bugprone-use-after-move,
+  bugprone-unused-raii,
+  bugprone-sizeof-expression,
+  bugprone-sizeof-container,
+  bugprone-suspicious-memory-comparison,
+  bugprone-suspicious-memset-usage,
+  bugprone-undefined-memory-manipulation,
+  bugprone-misplaced-widening-cast,
+  bugprone-implicit-widening-of-multiplication-result,
+  bugprone-unused-return-value
+
+WarningsAsErrors: ""
+HeaderFilterRegex: '(^|[\\/])IdaRtti[\\/]Source[\\/]'
+SystemHeaders: false
+FormatStyle: file
+ExtraArgs: ["-Wno-ignored-gch"]
+
+CustomChecks:
+  - Name: fixed-width-int
+    Query: |
+      match typeLoc(
+        loc(qualType(anyOf(
+          asString("short"), asString("unsigned short"),
+          asString("int"), asString("unsigned int"),
+          asString("long"), asString("unsigned long"),
+          asString("long long"), asString("unsigned long long")))),
+        isExpansionInFileMatching(".*"),
+        unless(isExpansionInSystemHeader()),
+        unless(hasAncestor(decl(isInstantiated()))),
+        unless(hasParent(typeLoc(hasParent(functionDecl(isMain())))))
+      ).bind("type")
+    Diagnostic:
+      - BindName: type
+        Message: use a fixed-width type such as rtti::i32
+        Level: Warning
+
+CheckOptions:
+  # Keep widening diagnostics on runtime products rather than the constant image-size limit.
+  - key: bugprone-implicit-widening-of-multiplication-result.IgnoreConstantIntExpr
+    value: "true"
+
+  # General
+  - key: readability-identifier-naming.IgnoreMainLikeFunctions
+    value: "true"
+
+  # Types: PascalCase
+  - key: readability-identifier-naming.ClassCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.AbstractClassCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.StructCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.UnionCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.EnumCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.TypeAliasCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.TypedefCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.TypeAliasIgnoredRegexp
+    value: "^([iu](8|16|32|64|128|size)|f(32|64)|type)$"
+
+  - key: readability-identifier-naming.TypedefIgnoredRegexp
+    value: "^([iu](8|16|32|64|128|size)|f(32|64))$"
+
+  # Enum values: PascalCase
+  - key: readability-identifier-naming.EnumConstantCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.ScopedEnumConstantCase
+    value: CamelCase
+
+  # Functions/methods: PascalCase
+  - key: readability-identifier-naming.FunctionCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.GlobalFunctionCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.MethodCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.ClassMethodCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.PublicMethodCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.ProtectedMethodCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.PrivateMethodCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.PublicMethodIgnoredRegexp
+    value: "^(begin|end)$"
+
+  - key: readability-identifier-naming.ConstexprMethodIgnoredRegexp
+    value: "^(begin|end)$"
+
+  - key: readability-identifier-naming.ConstexprFunctionCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.ConstexprFunctionIgnoredRegexp
+    value: "^get$"
+
+  - key: readability-identifier-naming.ConstexprMethodCase
+    value: CamelCase
+
+  # Variables/params: camelCase
+  - key: readability-identifier-naming.VariableCase
+    value: camelBack
+
+  - key: readability-identifier-naming.LocalVariableCase
+    value: camelBack
+
+  - key: readability-identifier-naming.GlobalVariableCase
+    value: camelBack
+
+  - key: readability-identifier-naming.GlobalVariablePrefix
+    value: g_
+
+  - key: readability-identifier-naming.GlobalVariableIgnoredRegexp
+    value: "^PLUGIN$"
+
+  - key: readability-identifier-naming.StaticVariableCase
+    value: camelBack
+
+  - key: readability-identifier-naming.ParameterCase
+    value: camelBack
+
+  # Members
+  - key: readability-identifier-naming.PublicMemberCase
+    value: camelBack
+
+  - key: readability-identifier-naming.PublicMemberIgnoredRegexp
+    value: "^m_[a-z][a-zA-Z0-9]*$"
+
+  - key: readability-identifier-naming.ProtectedMemberCase
+    value: camelBack
+
+  - key: readability-identifier-naming.ProtectedMemberPrefix
+    value: m_
+
+  - key: readability-identifier-naming.PrivateMemberCase
+    value: camelBack
+
+  - key: readability-identifier-naming.PrivateMemberPrefix
+    value: m_
+
+  # Runtime const values: camelCase, without a prefix.
+  - key: readability-identifier-naming.ConstantCase
+    value: camelBack
+
+  - key: readability-identifier-naming.ConstantPrefix
+    value: ""
+
+  - key: readability-identifier-naming.GlobalConstantCase
+    value: camelBack
+
+  - key: readability-identifier-naming.GlobalConstantPrefix
+    value: g_
+
+  - key: readability-identifier-naming.LocalConstantCase
+    value: camelBack
+
+  - key: readability-identifier-naming.LocalConstantPrefix
+    value: ""
+
+  - key: readability-identifier-naming.StaticConstantCase
+    value: camelBack
+
+  - key: readability-identifier-naming.StaticConstantPrefix
+    value: ""
+
+  - key: readability-identifier-naming.ClassConstantCase
+    value: camelBack
+
+  - key: readability-identifier-naming.ClassConstantPrefix
+    value: ""
+
+  # Compile-time constexpr values: kPascalCase.
+  - key: readability-identifier-naming.ConstexprVariableCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.ConstexprVariablePrefix
+    value: k
+
+  - key: readability-identifier-naming.GlobalConstexprVariableCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.GlobalConstexprVariablePrefix
+    value: k
+
+  - key: readability-identifier-naming.LocalConstexprVariableCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.LocalConstexprVariablePrefix
+    value: k
+
+  - key: readability-identifier-naming.StaticConstexprVariableCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.StaticConstexprVariablePrefix
+    value: k
+
+  - key: readability-identifier-naming.ClassConstexprCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.ClassConstexprPrefix
+    value: k
+
+  # Namespaces: camelCase
+  - key: readability-identifier-naming.NamespaceCase
+    value: camelBack
+
+  - key: readability-identifier-naming.InlineNamespaceCase
+    value: camelBack
+
+  # Templates: PascalCase
+  - key: readability-identifier-naming.TemplateParameterCase
+    value: CamelCase
+
+  - key: readability-identifier-naming.TemplateTemplateParameterCase
+    value: CamelCase
+
+  # Concepts: PascalCase
+  - key: readability-identifier-naming.ConceptCase
+    value: CamelCase
+
+  # Macros: UPPER_SNAKE_CASE
+  - key: readability-identifier-naming.MacroDefinitionCase
+    value: UPPER_CASE

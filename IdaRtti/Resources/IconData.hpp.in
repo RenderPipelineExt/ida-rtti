@@ -1,0 +1,11 @@
+#pragma once
+
+#include <array>
+
+#include "Types.hpp"
+
+namespace rtti {
+
+constexpr std::array<u8, @iconSize@> kIconPng = {@iconBytes@};
+
+}

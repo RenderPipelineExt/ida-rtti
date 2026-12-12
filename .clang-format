@@ -1,0 +1,71 @@
+BasedOnStyle: LLVM
+Standard: c++20
+
+# Indentation
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ContinuationIndentWidth: 4
+AccessModifierOffset: -4
+IndentAccessModifiers: false
+IndentCaseLabels: false
+NamespaceIndentation: None
+
+# Braces
+InsertBraces: true
+BreakBeforeBraces: Attach
+
+# Line wrapping
+ColumnLimit: 100
+BreakStringLiterals: false
+BinPackArguments: false
+BinPackParameters: false
+AllowAllArgumentsOnNextLine: false
+AllowAllParametersOfDeclarationOnNextLine: false
+AlignOperands: Align
+
+# Functions and control flow
+AllowShortFunctionsOnASingleLine: Empty
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Empty
+AllowShortEnumsOnASingleLine: false
+SpaceBeforeParens: ControlStatements
+
+# Pointers and references
+PointerAlignment: Left
+ReferenceAlignment: Left
+DerivePointerAlignment: false
+
+# Expressions
+AlignConsecutiveAssignments: None
+AlignConsecutiveDeclarations: None
+AlignTrailingComments:
+  Kind: Always
+  OverEmptyLines: 0
+
+# Includes
+SortIncludes: CaseSensitive
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<[a-z_]+>$'
+    Priority: 1
+  - Regex: '^<(pro\.h|ida\.hpp|idp\.hpp|xref\.hpp)>$'
+    Priority: 2
+  - Regex: '^<.*\.(h|hpp)>$'
+    Priority: 3
+  - Regex: '^".*"$'
+    Priority: 4
+
+# Other
+FixNamespaceComments: false
+ReflowComments: true
+SortUsingDeclarations: Lexicographic
+Cpp11BracedListStyle: true
+
+# Brackets
+BreakAfterOpenBracketFunction: false
+BreakBeforeCloseBracketFunction: true
+
+# Constructor initializers
+PackConstructorInitializers: Never
